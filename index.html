@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Worker Attendance System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>📋 Worker Attendance</h1>
+    <p class="subtitle">Mfumo wa kuhudhuria kwa wafanyakazi</p>
+
+    <!-- TABS -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="worker-tab">👤 Worker</button>
+        <button class="tab-btn" data-tab="admin-tab">🛡️ Admin</button>
+        <button class="tab-btn hidden" id="adminViewTab" data-tab="admin-view-tab">📊 Attendance</button>
+        <button class="logout-btn hidden" id="globalLogoutBtn">🚪 Logout</button>
+    </div>
+
+    <!-- ==================== WORKER TAB ==================== -->
+    <div id="worker-tab" class="tab-content active">
+
+        <!-- Worker Auth (Register/Login) -->
+        <div id="workerAuth">
+            <!-- Register -->
+            <div id="registerBox">
+                <h3>📝 Jisajili</h3>
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label>Jina lako</label>
+                        <input type="text" id="regName" placeholder="Mfano: Ali Hassan" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Barua pepe</label>
+                        <input type="email" id="regEmail" placeholder="mfano@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Neno siri</label>
+                        <input type="password" id="regPassword" placeholder="Angalau herufi 4" required minlength="4">
+                    </div>
+                    <button type="submit" class="btn">Jisajili</button>
+                </form>
+                <p class="mt-10 text-muted">Tayari una akaunti? <span class="switch-link" id="goToLogin">Ingia hapa</span></p>
+                <div id="regMsg" class="alert hidden"></div>
+            </div>
+
+            <!-- Login -->
+            <div id="loginBox" class="hidden">
+                <h3>🔐 Ingia</h3>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label>Barua pepe</label>
+                        <input type="email" id="loginEmail" placeholder="mfano@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Neno siri</label>
+                        <input type="password" id="loginPassword" placeholder="Neno siri" required>
+                    </div>
+                    <button type="submit" class="btn">Ingia</button>
+                </form>
+                <p class="mt-10 text-muted">Hujajisajili? <span class="switch-link" id="goToRegister">Jisajili hapa</span></p>
+                <div id="loginMsg" class="alert hidden"></div>
+            </div>
+        </div>
+
+        <!-- Worker Dashboard -->
+        <div id="workerDashboard" class="hidden">
+            <div class="flex-between">
+                <h3>👋 Karibu, <span id="workerNameDisplay"></span></h3>
+                <button class="btn btn-small btn-danger" id="workerLogoutBtn">Logout</button>
+            </div>
+
+            <div class="card-grid">
+                <div class="card">
+                    <small>Hali ya leo</small>
+                    <span id="todayStatus">-</span>
+                </div>
+                <div class="card">
+                    <small>Muda wa Kuingia</small>
+                    <span id="todayCheckIn">-</span>
+                </div>
+                <div class="card">
+                    <small>Muda wa Kutoka</small>
+                    <span id="todayCheckOut">-</span>
+                </div>
+            </div>
+
+            <div class="flex" style="margin-top:15px;">
+                <button class="btn btn-success" id="checkInBtn" style="flex:1;">✅ Check-In</button>
+                <button class="btn btn-danger" id="checkOutBtn" style="flex:1;">❌ Check-Out</button>
+            </div>
+            <div id="attMsg" class="alert hidden"></div>
+            <p class="text-muted mt-10">* Check-in na Check-out zinaweza kufanywa mara moja kwa siku.</p>
+        </div>
+    </div>
+
+    <!-- ==================== ADMIN TAB ==================== -->
+    <div id="admin-tab" class="tab-content">
+
+        <!-- Admin Login -->
+        <div id="adminAuth">
+            <h3>🔐 Admin Login</h3>
+            <form id="adminLoginForm">
+                <div class="form-group">
+                    <label>Admin Barua pepe</label>
+                    <input type="email" id="adminEmail" value="admin@system.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Neno siri</label>
+                    <input type="password" id="adminPassword" value="admin123" required>
+                </div>
+                <button type="submit" class="btn">Ingia kama Admin</button>
+            </form>
+            <div id="adminLoginMsg" class="alert hidden"></div>
+            <p class="text-muted mt-10">Default: admin@system.com / admin123</p>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="adminDashboard" class="hidden">
+            <div class="flex-between">
+                <h3>📊 Admin Dashboard</h3>
+                <button class="btn btn-small btn-danger" id="adminLogoutBtn">Logout</button>
+            </div>
+
+            <div class="card-grid">
+                <div class="card">
+                    <small>Jumla ya Workers</small>
+                    <span id="totalWorkers">0</span>
+                </div>
+                <div class="card">
+                    <small>Waliowekea Attendance Leo</small>
+                    <span id="todayPresent">0</span>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Jina</th>
+                            <th>Barua pepe</th>
+                            <th>Tarehe</th>
+                            <th>Check-In</th>
+                            <th>Check-Out</th>
+                            <th>Hali</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceTable">
+                        <tr><td colspan="7" class="text-center text-muted">Hakuna data</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ADMIN VIEW TAB ==================== -->
+    <div id="admin-view-tab" class="tab-content">
+        <div id="adminViewContent">
+            <h3>📊 Attendance ya Workers</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Jina</th>
+                            <th>Barua pepe</th>
+                            <th>Tarehe</th>
+                            <th>Check-In</th>
+                            <th>Check-Out</th>
+                            <th>Hali</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendanceTable2">
+                        <tr><td colspan="7" class="text-center text-muted">Hakuna data</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
